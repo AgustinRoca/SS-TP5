@@ -1,4 +1,4 @@
-JAVA_SOURCES = $(shell find simulation -name *.java)
+JAVA_SOURCES = $(shell find simulation -name '*.java')
 OUT_FOLDER = out
 
 compile:$(JAVA_SOURCES)
@@ -14,6 +14,9 @@ generateFiles:compile
 experimentsAB:compile
 	java -cp $(OUT_FOLDER) ar.edu.itba.experiments.ExperimentsAB
 
+experimentCD:compile
+	java -cp $(OUT_FOLDER) ar.edu.itba.experiments.ExperimentCD
+
 __debug_run_all:run visualizer
 
 visualizer:
@@ -24,3 +27,6 @@ graphA:
 
 graphB:
 	bash -c "cd visualization;source .env/bin/activate; python graphB.py"
+
+graphCD:
+	bash -c "cd visualization;source .env/bin/activate; python graphCD.py"
