@@ -1,5 +1,23 @@
+# Java build output
+out/
+*.class
+
+# Simulation output
+data/
+
+# Python
+.env/
+.venv/
+__pycache__/
+*.pyc
+
+# Generated animations
+animation/
+animations/
+
+# IDE and OS files
 .idea/
 *.iml
 .vscode/
-data/
-out/
+.DS_Store
+graphs/
