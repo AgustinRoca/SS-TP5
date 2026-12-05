@@ -38,7 +38,7 @@ public class CPMSystem {
                     p1.setIsEscaping(true)
                         .setDirection(p1.getDirection().add(p1top2Versor.scalarProduct(-1)));
                     p2.setIsEscaping(true)
-                        .setDirection(p1.getDirection().add(p1top2Versor));
+                        .setDirection(p2.getDirection().add(p1top2Versor));
                 } 
             }
             for (Wall w : this.walls) {

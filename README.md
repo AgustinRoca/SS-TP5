@@ -10,7 +10,10 @@ puerta de 1.2 m) y el caudal para distintos anchos de puerta (1.2 a 3.0 m) y can
 Autores (según el historial de git): Agustín Roca ([@AgustinRoca](https://github.com/AgustinRoca)),
 [@gbarbieripederiva](https://github.com/gbarbieripederiva) y Julian Neuss ([@JulianNeuss](https://github.com/JulianNeuss)).
 
-**Estado:** trabajo práctico terminado, no se mantiene.
+**Estado:** trabajo práctico terminado, no se mantiene. En 2026 se corrigieron la dirección de escape de la segunda
+partícula en un contacto (se calculaba a partir de la de la primera) y el caudal de `graphCD.py` (promediaba 0 a
+100 s, con el arranque y la sala ya vacía; ahora usa el tramo entre el 20% y el 80% de salidas), así que los
+resultados no coinciden exactamente con los entregados en 2021.
 
 ## Requisitos
 

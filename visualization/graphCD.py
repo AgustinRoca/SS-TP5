@@ -55,42 +55,40 @@ def max_time(times):
                 max_t = last_time
     return np.ceil(max_t)
 
+def egressed_at(x, y, seconds):
+    # Pedestrians that had left by each of the given times (last sample at or before it)
+    indexes = np.searchsorted(x, np.asarray(seconds) + 1e-9, side='right') - 1
+    return np.asarray(y)[np.clip(indexes, 0, None)]
+
+
+def flow_per_second(x, y, seconds):
+    # Pedestrians that left during (second - time_step, second]
+    return egressed_at(x, y, seconds) - egressed_at(x, y, np.asarray(seconds) - time_step)
+
+
 dt, xs, ys, rs, ds, ns = parse(EXPERIMENT_DATA_PATH)
-start_second = 0
-end_second = 100
-start_y = []
 time_step = 1
-start_index = int(start_second/dt)
-end_index = int(end_second/dt)
+# Steady flow: only the seconds between STEADY_START and STEADY_END of the pedestrians having left, so the start-up and
+# the last pedestrians are left out. Each run ends when its room is empty, so a fixed time window would not fit them all.
+STEADY_START = 0.2
+STEADY_END = 0.8
 
-for i in range(len(xs)):
-    start_y.append([])
-    for j in range(len(xs[i])):
-        xs[i][j] = xs[i][j][start_index:end_index]
-        ys[i][j] = ys[i][j][start_index:end_index]
-        rs[i][j] = rs[i][j][start_index:end_index]
-        start_y[i].append(ys[i][j][0])
-
-times = np.arange(start_second + 1, end_second + 0.01, time_step)
-avg_y = []
+caudales = []
+errores = []
 for nd_number, (same_nd_x, same_nd_y) in enumerate(zip(xs, ys)):
     print(nd_number)
-    avg_y.append([])
-    for time in times:
-        caudal = 0
-        for realization_number, (same_realization_x, same_realization_y) in enumerate(zip(same_nd_x, same_nd_y)):
-            prev_y = start_y[nd_number][realization_number]
-            for x, y in zip(same_realization_x, same_realization_y):
-                if np.ceil(x) == time:
-                    caudal += y - prev_y
-                prev_y = y
-        caudal /= time_step * len(same_nd_y)
-        avg_y[nd_number].append(caudal)
+    flows = []
+    for x, y in zip(same_nd_x, same_nd_y):
+        y = np.asarray(y)
+        steady_start = x[np.argmax(y >= STEADY_START * ns[nd_number])]
+        steady_end = x[np.argmax(y >= STEADY_END * ns[nd_number])]
+        seconds = np.arange(np.ceil(steady_start) + time_step, np.floor(steady_end) + 0.01, time_step)
+        flows.extend(flow_per_second(x, y, seconds))
+    caudales.append(np.mean(flows) / time_step)
+    errores.append(np.std(flows) / time_step)
 
-caudales = np.mean(avg_y, 1)
-errores = np.std(avg_y, 1)
-
-avg_r = np.mean(rs)
+# Runs have different lengths, so flatten before averaging
+avg_r = np.mean([r for same_nd_r in rs for realization_r in same_nd_r for r in realization_r])
 
 plt.scatter(ds, caudales)
 plt.errorbar(ds, caudales, yerr=errores, ecolor='gray', capsize=2)
@@ -142,21 +140,9 @@ for d in ds_2:
 for d in ds:
     interest_points.append(minB * ((d-c*avg_r) ** 1.5))
 
-y_test = []
-times_2 = np.arange(start_second + 1, end_second + 0.01, 5)
-for nd_number, (same_nd_x, same_nd_y) in enumerate(zip(xs, ys)):
-    print(nd_number)
-    y_test.append([])
-
-    prev_y = 0
-    for time in times_2:
-        caudal = 0
-        for x, y in zip(same_nd_x[0], same_nd_y[0]):
-            if np.ceil(x) == time:
-                caudal += y - prev_y
-            prev_y = y
-        caudal /= time_step
-        y_test[nd_number].append(caudal)
+# Flow over time of the first run of each size, every 5 s until the longest run ends
+times_2 = np.arange(time_step, max_time(xs) + 0.01, 5)
+y_test = [flow_per_second(same_nd_x[0], same_nd_y[0], times_2) / time_step for same_nd_x, same_nd_y in zip(xs, ys)]
 
 for i in range(len(y_test)):
     plt.plot(times_2, y_test[i], label=f"N={ns[i]} d={ds[i]}", linewidth=2)
